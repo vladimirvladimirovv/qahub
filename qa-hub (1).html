@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA HUB — Internal Documentation Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0f1117;
+    --bg-secondary: #161922;
+    --bg-card: #1c1f2e;
+    --bg-card-hover: #232740;
+    --bg-sidebar: #0c0e14;
+    --border: #2a2d3e;
+    --border-accent: #3d4166;
+    --text-primary: #e8eaf0;
+    --text-secondary: #9498b0;
+    --text-muted: #6b6f88;
+    --accent: #6c8cff;
+    --accent-dim: rgba(108,140,255,0.12);
+    --accent-glow: rgba(108,140,255,0.25);
+    --green: #4ecb8d;
+    --green-dim: rgba(78,203,141,0.12);
+    --amber: #f0b958;
+    --amber-dim: rgba(240,185,88,0.12);
+    --red: #ef6b6b;
+    --red-dim: rgba(239,107,107,0.12);
+    --purple: #b07cff;
+    --purple-dim: rgba(176,124,255,0.12);
+    --teal: #5cc9d4;
+    --teal-dim: rgba(92,201,212,0.12);
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.25);
+    --font-body: 'DM Sans', sans-serif;
+    --font-heading: 'Fraunces', serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    font-size: 15px;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 272px;
+    height: 100vh;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-header {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+
+  .sidebar-logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    font-family: var(--font-mono);
+    letter-spacing: -0.5px;
+    box-shadow: 0 2px 10px var(--accent-glow);
+  }
+
+  .sidebar-logo-text {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+
+  .sidebar-logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+    font-family: var(--font-body);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .sidebar-nav {
+    padding: 16px 12px;
+    flex: 1;
+  }
+
+  .sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+    margin-bottom: 2px;
+  }
+
+  .sidebar-nav a:hover {
+    color: var(--text-primary);
+    background: var(--accent-dim);
+  }
+
+  .sidebar-nav a .nav-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 22px;
+    opacity: 0.7;
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ─── MOBILE TOGGLE ─── */
+  .menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px; left: 16px;
+    z-index: 200;
+    width: 42px; height: 42px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 20px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  .main {
+    margin-left: 272px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .main-header {
+    position: sticky;
+    top: 0;
+    background: rgba(15,17,23,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 48px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .breadcrumb span { color: var(--text-secondary); }
+
+  .header-badge {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    padding: 5px 12px;
+    background: var(--green-dim);
+    color: var(--green);
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .content {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 48px 80px;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    margin-bottom: 56px;
+    position: relative;
+  }
+
+  .hero h1 {
+    font-family: var(--font-heading);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--text-primary) 40%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    max-width: 640px;
+    line-height: 1.75;
+  }
+
+  .hero-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .hero-tag {
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .hero-tag.blue { background: var(--accent-dim); color: var(--accent); }
+  .hero-tag.green { background: var(--green-dim); color: var(--green); }
+  .hero-tag.purple { background: var(--purple-dim); color: var(--purple); }
+  .hero-tag.amber { background: var(--amber-dim); color: var(--amber); }
+  .hero-tag.teal { background: var(--teal-dim); color: var(--teal); }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    margin-bottom: 56px;
+    scroll-margin-top: 80px;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .section h2 {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+  }
+
+  .section h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 28px 0 12px;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+  }
+
+  .section p {
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    line-height: 1.75;
+  }
+
+  .section ul, .section ol {
+    color: var(--text-secondary);
+    margin: 0 0 16px 8px;
+    padding-left: 16px;
+  }
+
+  .section li {
+    margin-bottom: 6px;
+    line-height: 1.65;
+  }
+
+  .section li strong { color: var(--text-primary); font-weight: 600; }
+
+  /* ─── CARDS ─── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    transition: all 0.2s ease;
+  }
+
+  .card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  .card h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+
+  .card p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ─── CALLOUT BOXES ─── */
+  .callout {
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    border-left: 3px solid;
+  }
+
+  .callout.tip {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .callout.warning {
+    background: var(--amber-dim);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .callout.important {
+    background: var(--red-dim);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .callout.info {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .callout.purple-note {
+    background: var(--purple-dim);
+    border-color: var(--purple);
+    color: var(--purple);
+  }
+
+  .callout-label {
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .callout p { color: inherit; margin: 0; opacity: 0.9; }
+
+  /* ─── TABLES ─── */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 20px 0;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead { background: var(--bg-card); }
+
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 11px 16px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tbody tr:hover { background: var(--bg-card); }
+
+  /* ─── CODE / TEMPLATE BLOCKS ─── */
+  .template-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin: 20px 0;
+    font-size: 13.5px;
+  }
+
+  .template-block h4 {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .template-block .field {
+    margin-bottom: 10px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .template-block .field-label {
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 140px;
+    flex-shrink: 0;
+  }
+
+  .template-block .field-value {
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    background: var(--bg-card);
+    padding: 2px 7px;
+    border-radius: 5px;
+    color: var(--accent);
+  }
+
+  /* ─── TOOL CARDS ─── */
+  .tool-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: all 0.2s ease;
+    margin-bottom: 12px;
+  }
+
+  .tool-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+  }
+
+  .tool-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .tool-info h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .tool-info p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* ─── STEP LIST ─── */
+  .step-list {
+    counter-reset: steps;
+    list-style: none;
+    padding: 0;
+    margin: 16px 0;
+  }
+
+  .step-list li {
+    counter-increment: steps;
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+
+  .step-list li::before {
+    content: counter(steps);
+    width: 28px; height: 28px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 48px 0;
+  }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+
+  .flow-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .flow-arrow {
+    color: var(--text-muted);
+    font-size: 16px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 860px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .menu-toggle { display: flex; }
+    .main { margin-left: 0; }
+    .content { padding: 32px 20px 60px; }
+    .main-header { padding: 16px 20px; }
+    .hero h1 { font-size: 30px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .template-block .field { flex-direction: column; gap: 2px; }
+    .template-block .field-label { min-width: unset; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Mobile Menu Toggle -->
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle menu">☰</button>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <a href="#" class="sidebar-logo">
+      <div class="sidebar-logo-icon">QA</div>
+      <div>
+        <div class="sidebar-logo-text">QA HUB</div>
+        <div class="sidebar-logo-sub">Documentation Portal</div>
+      </div>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#introduction"><span class="nav-num">01</span> Introduction</a>
+    <a href="#testing-strategy"><span class="nav-num">02</span> Testing Strategy</a>
+    <a href="#test-documentation"><span class="nav-num">03</span> Test Scenarios & Docs</a>
+    <a href="#bug-reporting"><span class="nav-num">04</span> Bug Reporting</a>
+    <a href="#tools-workflow"><span class="nav-num">05</span> Tools & Workflow</a>
+    <a href="#debugging"><span class="nav-num">06</span> Debugging & Investigation</a>
+    <a href="#documentation-strategy"><span class="nav-num">07</span> Documentation Strategy</a>
+    <a href="#release-notes"><span class="nav-num">08</span> Release Notes</a>
+    <a href="#qa-mindset"><span class="nav-num">09</span> QA Mindset</a>
+    <a href="#collaboration"><span class="nav-num">10</span> Collaboration</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    Wilmington PLC — QA Engineering<br>
+    Multi-brand E-commerce & LMS Platform
+  </div>
+</aside>
+
+<!-- ═══════ MAIN CONTENT ═══════ -->
+<div class="main">
+
+  <header class="main-header">
+    <div class="breadcrumb">QA Engineering <span>/ QA HUB</span></div>
+    <div class="header-badge">● LIVING DOCUMENT</div>
+  </header>
+
+  <div class="content">
+
+    <!-- ═══════ HERO ═══════ -->
+    <div class="hero">
+      <h1>Quality Assurance<br>Engineering Hub</h1>
+      <p class="hero-desc">
+        Central knowledge base for QA best practices, testing guidelines, bug reporting standards, tools, and workflows.
+        Built to support consistent, evidence-driven quality assurance across all platform brands.
+      </p>
+      <div class="hero-tags">
+        <span class="hero-tag blue">Commercetools</span>
+        <span class="hero-tag green">Salesforce</span>
+        <span class="hero-tag purple">Administrate LMS</span>
+        <span class="hero-tag amber">CIM / Okta</span>
+        <span class="hero-tag teal">6 Brands</span>
+      </div>
+    </div>
+
+    <!-- ═══════ 1. INTRODUCTION ═══════ -->
+    <section class="section" id="introduction">
+      <div class="section-label">Section 01</div>
+      <h2>Introduction</h2>
+      <p>
+        QA is not a gate at the end of a pipeline — it is an ongoing process of risk reduction integrated across the entire development lifecycle. Finding bugs is a by-product; the real objective is delivering confidence that the product works as intended for end users.
+      </p>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon" style="background:var(--accent-dim); color:var(--accent);">🛡</div>
+          <h4>Risk Reduction, Not Just Bug Finding</h4>
+          <p>Every test we write, every scenario we explore is calibrated toward reducing the risk of defects reaching production. We prioritize coverage based on impact and probability — not checkbox completionism.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--green-dim); color:var(--green);">⬅</div>
+          <h4>Shift-Left Involvement</h4>
+          <p>QA starts in refinement, not after code is merged. Early involvement in requirement review, acceptance criteria validation, and design discussions prevents entire categories of defects from ever being written.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--purple-dim); color:var(--purple);">🤝</div>
+          <h4>Developer Collaboration</h4>
+          <p>QA and development are partners. We share context on implementation details, discuss edge cases proactively, and treat bug reports as joint problem-solving — not blame assignment.</p>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-label">💡 Principle</div>
+        <p>The best QA engineer is the one who prevents bugs, not the one who finds the most. Influence quality before code is committed.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 2. TESTING STRATEGY ═══════ -->
+    <section class="section" id="testing-strategy">
+      <div class="section-label">Section 02</div>
+      <h2>Testing Strategy</h2>
+      <p>
+        Testing strategy defines what we test, how deeply, and when. In a multi-brand platform with shared services (CIM, Commercetools, Salesforce, Okta, Administrate), every change can have cross-brand implications. Our strategy accounts for this.
+      </p>
+
+      <h3>Testing Types</h3>
+      <div class="card-grid">
+        <div class="card">
+          <h4>Functional Testing</h4>
+          <p>Validates that features work against acceptance criteria. Covers all user-facing flows: cart creation, order placement, learner seat assignment, membership management, Okta login/registration.</p>
+        </div>
+        <div class="card">
+          <h4>Regression Testing</h4>
+          <p>Scoped per change — map the affected component to its dependent flows across all six brands (ICA, Mercia, Phoenix, Axco, CLTI, Bond Solon). Not "re-test everything," but "re-test what this change could break."</p>
+        </div>
+        <div class="card">
+          <h4>Smoke / Sanity</h4>
+          <p>Quick confidence check after deployment. Core flows: user can log in, browse products, add to cart, complete checkout, receive confirmation. If smoke fails, deployment is blocked.</p>
+        </div>
+        <div class="card">
+          <h4>End-to-End Testing</h4>
+          <p>Full journey validation: from browsing on Frontastic, through Commercetools cart/order, CIM account/contact creation, Salesforce opportunity sync, to Administrate event enrollment and learner seat assignment.</p>
+        </div>
+        <div class="card">
+          <h4>Exploratory Testing</h4>
+          <p>Unscripted, charter-based testing. Explore areas of high complexity or recent refactoring. Focus on state transitions, boundary conditions, concurrent operations, and cross-brand configuration differences.</p>
+        </div>
+      </div>
+
+      <h3>Best Practices</h3>
+      <ul>
+        <li><strong>Prioritize based on risk:</strong> Critical payment flows, data integrity (CIM ↔ Salesforce sync), and cross-brand order processing come before cosmetic UI checks.</li>
+        <li><strong>Cover all scenario dimensions:</strong> Happy path confirms it works. Edge cases confirm it handles limits. Negative scenarios confirm it fails gracefully — empty carts, expired tokens, invalid SKUs, duplicate submissions.</li>
+        <li><strong>Keep tests reproducible and independent:</strong> Each test scenario must be executable without dependency on another test's outcome. Use dedicated test data (e.g., <code>vladimir+[tag]@mach5technology.com</code>).</li>
+        <li><strong>Map regression scope explicitly:</strong> When a change lands in CIM, document which Commercetools flows, Salesforce sync paths, and Okta integrations could be affected.</li>
+      </ul>
+
+      <div class="callout info">
+        <div class="callout-label">ℹ Scope Mapping</div>
+        <p>For every component change, identify: which brands are affected, which API endpoints are involved, and which downstream services (Azure Service Bus events, SendGrid templates, Stripe/CyberSource configs) could be impacted.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 3. TEST SCENARIOS & DOCUMENTATION ═══════ -->
+    <section class="section" id="test-documentation">
+      <div class="section-label">Section 03</div>
+      <h2>Test Scenarios & Documentation</h2>
+
+      <h3>Scenarios vs. Cases</h3>
+      <p>
+        A <strong>test scenario</strong> is a high-level description of what needs to be validated — e.g., "Verify that a learner can be moved from one training event to another." A <strong>test case</strong> is the detailed, step-by-step execution with specific data, preconditions, and expected outcomes.
+      </p>
+      <p>
+        In practice, test scenarios are often documented directly inside Jira tickets as part of the acceptance criteria or in dedicated QA sub-tasks. This keeps them close to the work and avoids a separate test case management system going stale.
+      </p>
+
+      <h3>Test Case Structure</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Field</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>TC-ID</strong></td><td>Unique identifier, e.g., <code>TC-CART-001</code></td></tr>
+            <tr><td><strong>Title</strong></td><td>Short, descriptive name of the scenario</td></tr>
+            <tr><td><strong>Preconditions</strong></td><td>What must be true before execution (logged in, specific brand, existing data)</td></tr>
+            <tr><td><strong>Steps</strong></td><td>Numbered, unambiguous actions</td></tr>
+            <tr><td><strong>Expected Result</strong></td><td>Observable outcome that confirms pass/fail</td></tr>
+            <tr><td><strong>Test Data</strong></td><td>Specific inputs: email, SKU, brand, currency</td></tr>
+            <tr><td><strong>Environment</strong></td><td>Staging, browser, API endpoint</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Example: Learner Seat Assignment</h3>
+      <div class="template-block">
+        <h4>TC-LEARN-014 — Assign Learner Seats to Training Line Item</h4>
+        <div class="field"><span class="field-label">Preconditions:</span><span class="field-value">Order exists with assignable training product. CIM contacts created for learners. Brand: ICA (staging).</span></div>
+        <div class="field"><span class="field-label">Step 1:</span><span class="field-value">Retrieve the order via Learner Service API using the order ID.</span></div>
+        <div class="field"><span class="field-label">Step 2:</span><span class="field-value">Identify the line item with available unassigned seats.</span></div>
+        <div class="field"><span class="field-label">Step 3:</span><span class="field-value">Call assignLearnerSeatsToLineItem with valid CIM contact IDs and the line item ID.</span></div>
+        <div class="field"><span class="field-label">Step 4:</span><span class="field-value">Retrieve the learner seats for the line item and verify the assignments.</span></div>
+        <div class="field"><span class="field-label">Expected Result:</span><span class="field-value">Seats reflect the assigned learners. Seat status is "assigned." No duplicate assignments.</span></div>
+      </div>
+
+      <h3>Example: Cross-Brand Cart Creation</h3>
+      <div class="template-block">
+        <h4>TC-CART-003 — Create Cart for Multiple Brands</h4>
+        <div class="field"><span class="field-label">Preconditions:</span><span class="field-value">Commercetools customer exists. Brands to test: ICA (GBP), Mercia (GBP), Axco (USD).</span></div>
+        <div class="field"><span class="field-label">Step 1:</span><span class="field-value">Call createCommercetoolsCart for each brand with the correct currency.</span></div>
+        <div class="field"><span class="field-label">Step 2:</span><span class="field-value">Add a valid product to each cart using addProductToCommercetoolsCart.</span></div>
+        <div class="field"><span class="field-label">Step 3:</span><span class="field-value">Verify each cart contains the correct product, brand, currency, and price.</span></div>
+        <div class="field"><span class="field-label">Expected Result:</span><span class="field-value">Carts created successfully per brand. No cross-brand data leakage. Currency matches brand configuration.</span></div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-label">💡 Tip</div>
+        <p>When documenting test scenarios in tickets, include the minimum context someone else would need to reproduce the scenario without asking questions — preconditions, specific data, and the exact environment.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 4. BUG REPORTING ═══════ -->
+    <section class="section" id="bug-reporting">
+      <div class="section-label">Section 04</div>
+      <h2>Bug Reporting Standards</h2>
+      <p>
+        A good bug report is one that a developer can reproduce, understand, and fix without scheduling a follow-up meeting. Every report should be evidence-driven and Jira-ready.
+      </p>
+
+      <h3>Bug Report Template</h3>
+      <div class="template-block">
+        <h4>🐛 BUG REPORT TEMPLATE</h4>
+        <div class="field"><span class="field-label">Title:</span><span class="field-value">[Component] Brief, specific description — e.g., "[Learner Service] DataIntegrityError when assigning booker as learner seat"</span></div>
+        <div class="field"><span class="field-label">Environment:</span><span class="field-value">Staging | Chrome 124 / macOS 14.4 | API endpoint: /api/learner/seats</span></div>
+        <div class="field"><span class="field-label">Steps to Reproduce:</span><span class="field-value">Numbered, precise steps. Include exact data used (order ID, contact ID, SKU).</span></div>
+        <div class="field"><span class="field-label">Expected Result:</span><span class="field-value">What should happen per the acceptance criteria or specification.</span></div>
+        <div class="field"><span class="field-label">Actual Result:</span><span class="field-value">What actually happened. Include error messages verbatim.</span></div>
+        <div class="field"><span class="field-label">Severity:</span><span class="field-value">Critical / Major / Minor / Trivial</span></div>
+        <div class="field"><span class="field-label">Attachments:</span><span class="field-value">Screenshots, API response payloads, Grafana log links, database query results, screen recordings.</span></div>
+        <div class="field"><span class="field-label">Additional Context:</span><span class="field-value">Is this brand-specific? Is it reproducible consistently? Related Jira tickets?</span></div>
+      </div>
+
+      <h3>Severity vs. Priority</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Concept</th><th>Defined By</th><th>Question It Answers</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Severity</strong></td>
+              <td>QA / Technical Assessment</td>
+              <td>How bad is the impact?</td>
+              <td>DataIntegrityError on order placement = Critical severity</td>
+            </tr>
+            <tr>
+              <td><strong>Priority</strong></td>
+              <td>Product / Business Decision</td>
+              <td>How urgently must it be fixed?</td>
+              <td>A critical bug on a low-traffic brand may be P2; a minor UI bug on the main checkout is P1 before a launch</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warning">
+        <div class="callout-label">⚠ Common Pitfalls</div>
+        <p>Avoid vague titles like "Checkout not working." Always state the component, the action, and the failure. Always confirm reproducibility before filing — run it at least twice. Include the environment and exact data used.</p>
+      </div>
+
+      <h3>Bug Report Best Practices</h3>
+      <ul>
+        <li><strong>One bug per ticket.</strong> Don't bundle multiple issues — it makes tracking and resolution harder.</li>
+        <li><strong>Include API responses.</strong> For backend bugs, paste the full error response or link the Grafana trace.</li>
+        <li><strong>Cross-reference related defects.</strong> If similar patterns exist (e.g., enum gaps, connection pool exhaustion), link them to help developers see the systemic picture.</li>
+        <li><strong>State what you checked.</strong> "Verified in DB: row exists but status is NULL" is more useful than "something is wrong in the database."</li>
+      </ul>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 5. TOOLS & WORKFLOW ═══════ -->
+    <section class="section" id="tools-workflow">
+      <div class="section-label">Section 05</div>
+      <h2>Tools & Workflow</h2>
+      <p>Each tool in the QA workflow has a specific role. Understanding what to use and when reduces friction and improves investigation speed.</p>
+
+      <div class="tool-card">
+        <div class="tool-icon" style="background:var(--accent-dim); color:var(--accent);">JRA</div>
+        <div class="tool-info">
+          <h4>Jira</h4>
+          <p>Primary workspace for task tracking, bug reporting, and test documentation. Test scenarios live as sub-tasks or within ticket descriptions. QA acceptance is tracked through workflow transitions. All bugs follow the standard template with evidence attached.</p>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-icon" style="background:var(--teal-dim); color:var(--teal);">CNF</div>
+        <div class="tool-info">
+          <h4>Confluence</h4>
+          <p>Long-lived documentation: regression scope maps, onboarding guides, platform architecture references, and this QA HUB. Content here is reusable and not tied to a single sprint or ticket.</p>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-icon" style="background:var(--amber-dim); color:var(--amber);">API</div>
+        <div class="tool-info">
+          <h4>Postman / Swagger</h4>
+          <p>API testing and validation. Used for direct endpoint testing against PIM API, Learner Service, Sales Link, CIM, and Commercetools APIs. Collections organized per service. Environment variables per brand and staging/production.</p>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-icon" style="background:var(--green-dim); color:var(--green);">MCP</div>
+        <div class="tool-info">
+          <h4>MCP Tools (via Claude.ai)</h4>
+          <p>Platform API testing through the Staging MCP server. Execute Commercetools, CIM, Salesforce, Okta, Administrate, and Learner Service operations directly. Structured test reports with pass/fail verdicts for each tool call.</p>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-icon" style="background:var(--purple-dim); color:var(--purple);">JNK</div>
+        <div class="tool-info">
+          <h4>Jenkins</h4>
+          <p>CI/CD pipeline and environment management. Used for triggering deployments to staging, running automated test suites, and managing environment configurations across brands.</p>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-icon" style="background:var(--red-dim); color:var(--red);">GRF</div>
+        <div class="tool-info">
+          <h4>Grafana</h4>
+          <p>Centralized log monitoring and observability. Track API call traces (OpenTelemetry), error rates, Azure Service Bus message flow, and performance metrics. Essential for investigating production incidents and verifying staging behavior.</p>
+        </div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-icon" style="background:var(--green-dim); color:var(--green);">DB</div>
+        <div class="tool-info">
+          <h4>DBeaver</h4>
+          <p>Database investigation and validation. Direct access to CIM PostgreSQL database for verifying data integrity: contact/account records, order linkages, JSONB fields, MikroORM entity states. Critical for reproducing and diagnosing DataIntegrityErrors.</p>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-label">ℹ Workflow Integration</div>
+        <p>A typical investigation flows: observe the issue in the UI → validate the API response (Postman/MCP) → trace the request in Grafana logs → verify the data state in DBeaver → file the bug in Jira with evidence from all layers.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 6. DEBUGGING & INVESTIGATION ═══════ -->
+    <section class="section" id="debugging">
+      <div class="section-label">Section 06</div>
+      <h2>Debugging & Investigation</h2>
+      <p>Effective investigation means systematically narrowing down where the defect lives. A bug that "doesn't work" is not actionable — a bug with a traced API call, a Grafana log link, and a database query result is.</p>
+
+      <h3>Investigation Flow</h3>
+      <div class="flow">
+        <div class="flow-step">🖥 UI Behavior</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">📡 API Response</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">📊 Grafana Logs</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">🗃 Database (DBeaver)</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">🐛 File Bug with Evidence</div>
+      </div>
+
+      <ol class="step-list">
+        <li><strong>Check UI behavior</strong> — Reproduce the issue in the browser. Note the exact flow, any console errors, and network requests. Screenshot or record the session.</li>
+        <li><strong>Validate API responses</strong> — Hit the same endpoint in Postman or via MCP tools. Compare the response payload against expected structure and values. Check status codes, error messages, and response times.</li>
+        <li><strong>Review logs in Grafana</strong> — Trace the request using correlation IDs or timestamps. Look for error-level entries, unhandled exceptions, Azure Service Bus failures, or timeout patterns. Check OpenTelemetry spans for latency spikes.</li>
+        <li><strong>Check database state in DBeaver</strong> — Verify the data is consistent: are the expected rows present? Are foreign key relationships intact? Are JSONB fields correctly structured? Look for null values where data should exist, duplicate records, or stale states.</li>
+        <li><strong>File the bug with full context</strong> — Combine findings from all layers into the Jira ticket. Link Grafana traces, attach API responses, include database query results. The developer should be able to start investigating from your report without additional questions.</li>
+      </ol>
+
+      <div class="callout important">
+        <div class="callout-label">⚠ Critical Rule</div>
+        <p>Never file a bug with just "it's broken." Every defect report must include evidence from at least one investigation layer beyond the UI. A developer reading your ticket should know exactly where the failure occurred.</p>
+      </div>
+
+      <h3>Known Defect Patterns</h3>
+      <p>Over time, recognizable patterns emerge. Knowing these accelerates diagnosis:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Pattern</th><th>Where to Check</th><th>Common Root Cause</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>DataIntegrityError on booker seats</td><td>Learner Service → DBeaver</td><td>Duplicate seat assignment or missing foreign key</td></tr>
+            <tr><td>Enum gap errors</td><td>API response → Service code</td><td>New value added to schema but not to validation enum</td></tr>
+            <tr><td>Connection pool exhaustion</td><td>Grafana → PostgreSQL metrics</td><td>Long-running transactions or leaked connections under load</td></tr>
+            <tr><td>JSONB lock contention</td><td>DBeaver → pg_stat_activity</td><td>Concurrent writes to the same JSONB field in CIM</td></tr>
+            <tr><td>Duplicate carts/orders</td><td>Commercetools → DBeaver</td><td>Retry logic without idempotency keys</td></tr>
+            <tr><td>SF opp name length limits</td><td>Salesforce API response</td><td>Generated opportunity name exceeds 120-char field limit</td></tr>
+            <tr><td>SendGrid template mismatch</td><td>SendGrid activity → brand config</td><td>Wrong template ID mapped to brand, sending cross-brand content</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 7. DOCUMENTATION STRATEGY ═══════ -->
+    <section class="section" id="documentation-strategy">
+      <div class="section-label">Section 07</div>
+      <h2>Documentation Strategy</h2>
+      <p>
+        Documentation is most useful when it lives where people actually work. A perfectly structured Confluence page that nobody reads is less valuable than a clear comment in a Jira ticket.
+      </p>
+
+      <h3>Hybrid Approach</h3>
+      <div class="card-grid">
+        <div class="card">
+          <h4>Ticket-Level Documentation</h4>
+          <p>Test scenarios, acceptance criteria, QA notes, and bug details live inside Jira tickets. This is the working documentation — always current, always in context. Updated as the work evolves.</p>
+        </div>
+        <div class="card">
+          <h4>Central Documentation</h4>
+          <p>Reusable knowledge goes in Confluence or this QA HUB: regression scope maps, platform architecture, onboarding guides, tool setup instructions. Content that transcends any single ticket or sprint.</p>
+        </div>
+      </div>
+
+      <div class="callout purple-note">
+        <div class="callout-label">📌 Principle</div>
+        <p>"Documentation should be where people actually use it." If the team lives in Jira, put it in Jira. If it's cross-team knowledge, put it in Confluence.</p>
+      </div>
+
+      <div class="callout warning">
+        <div class="callout-label">⚠ Anti-Pattern</div>
+        <p>"Outdated documentation is worse than no documentation." If a document hasn't been reviewed in 3+ months and describes active processes, either update it or archive it. Stale docs mislead new team members and erode trust in documentation as a whole.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 8. RELEASE NOTES ═══════ -->
+    <section class="section" id="release-notes">
+      <div class="section-label">Section 08</div>
+      <h2>Release Notes & Traceability</h2>
+      <p>
+        Release notes provide visibility into what changed, what was fixed, and what improved between deployments. They are essential for traceability — connecting Jira tickets to deployed code to observable behavior.
+      </p>
+
+      <h3>Why Release Notes Matter</h3>
+      <ul>
+        <li><strong>Visibility:</strong> Stakeholders, QA, and support teams know what landed in each release without reading commit logs.</li>
+        <li><strong>Traceability:</strong> When a regression appears, release notes help narrow down which deployment introduced the change.</li>
+        <li><strong>Accountability:</strong> Each entry links back to a Jira ticket, creating an audit trail from requirement to production.</li>
+      </ul>
+
+      <h3>Release Note Structure</h3>
+      <div class="template-block">
+        <h4>📋 RELEASE NOTE TEMPLATE — v2.14.0 (2026-04-08)</h4>
+        <div class="field"><span class="field-label">Features:</span><span class="field-value">New capabilities or user-facing additions. E.g., "Cart Link now supports multi-currency for Axco (USD) — PLAT-1234"</span></div>
+        <div class="field"><span class="field-label">Fixes:</span><span class="field-value">Bugs resolved. E.g., "Fixed DataIntegrityError when assigning booker as learner seat — PLAT-1189"</span></div>
+        <div class="field"><span class="field-label">Improvements:</span><span class="field-value">Non-functional enhancements. E.g., "Reduced CIM connection pool timeout from 30s to 10s — PLAT-1201"</span></div>
+        <div class="field"><span class="field-label">Known Issues:</span><span class="field-value">Open defects shipped with the release. E.g., "SF opp sync may timeout for orders with 50+ line items — PLAT-1245"</span></div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-label">💡 Tip</div>
+        <p>Always include the Jira ticket ID in each release note entry. This makes it trivial to trace from release to requirement to test case to code change.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 9. QA MINDSET ═══════ -->
+    <section class="section" id="qa-mindset">
+      <div class="section-label">Section 09</div>
+      <h2>QA Mindset</h2>
+      <p>
+        QA is not just a role on the team — it is a shared responsibility. The QA mindset is about approaching every interaction with the product through two lenses: "Does this work for the user?" and "How could this break?"
+      </p>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon" style="background:var(--accent-dim); color:var(--accent);">👤</div>
+          <h4>Think Like a User</h4>
+          <p>Navigate the product the way a real customer would. Don't just follow the happy path — consider confusion, impatience, interruptions, and mistakes. If you find it frustrating, the user will too.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--red-dim); color:var(--red);">💥</div>
+          <h4>Think Like a Breaker</h4>
+          <p>Deliberately test boundaries: empty inputs, max-length strings, concurrent submissions, expired sessions, missing permissions. Find the seams in the system where unexpected inputs produce unexpected results.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--amber-dim); color:var(--amber);">🚩</div>
+          <h4>Raise Risks Early</h4>
+          <p>If a requirement is ambiguous, a timeline is aggressive, or a change has broad regression scope — say so early. Risks flagged in refinement are manageable. Risks discovered in production are incidents.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--green-dim); color:var(--green);">🎯</div>
+          <h4>Deliver Quality, Not Just Tests</h4>
+          <p>The goal is not to execute a certain number of test cases. The goal is to deliver confidence that the release is stable, performant, and correct. Sometimes that requires 50 tests. Sometimes it requires one well-placed investigation.</p>
+        </div>
+      </div>
+
+      <div class="callout purple-note">
+        <div class="callout-label">📌 Remember</div>
+        <p>Quality is not a phase. It is the result of continuous attention — in requirements, in code reviews, in testing, in deployment, and in monitoring. QA exists to make quality visible.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ═══════ 10. COLLABORATION ═══════ -->
+    <section class="section" id="collaboration">
+      <div class="section-label">Section 10</div>
+      <h2>Collaboration & Communication</h2>
+      <p>
+        The value QA brings is directly proportional to how effectively it communicates. A critical finding that is poorly communicated has the same impact as one that was never found.
+      </p>
+
+      <h3>Working with Developers</h3>
+      <ul>
+        <li><strong>Provide context, not just complaints.</strong> "This endpoint returns 500 when the cart has zero items and the customer currency is USD on Axco" is actionable. "The API is broken" is not.</li>
+        <li><strong>Offer to pair on investigation.</strong> If a bug is hard to reproduce, offer to walk through the steps together rather than going back and forth in comments.</li>
+        <li><strong>Respect their time.</strong> Before raising a bug, verify it's not a known issue, a configuration problem, or a test data issue. Check the existing Jira backlog first.</li>
+      </ul>
+
+      <h3>Writing Actionable Bug Reports</h3>
+      <ul>
+        <li>Start the title with the component in brackets: <code>[CIM]</code>, <code>[Learner Service]</code>, <code>[Commercetools]</code>, <code>[Salesforce Sync]</code>.</li>
+        <li>Include the API response or error message verbatim — paraphrased errors lose critical details.</li>
+        <li>Attach Grafana trace links when available — one link can save a developer 30 minutes of log searching.</li>
+        <li>State what you've already ruled out: "Verified the CIM contact exists. Verified the order is in 'completed' state. The issue appears to be in the seat assignment logic."</li>
+      </ul>
+
+      <h3>Supporting Early Validation</h3>
+      <p>
+        Don't wait for a feature to be "ready for QA." Review PRs for testability, ask about acceptance criteria during refinement, and validate API contract changes in Swagger before the code is even merged. The earlier feedback happens, the cheaper the fix.
+      </p>
+
+      <div class="callout tip">
+        <div class="callout-label">💡 Communication Principle</div>
+        <p>Always be available for a QA perspective. If a developer asks "do you think this edge case matters?", the answer is always worth investigating. Building trust means being responsive and constructive.</p>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-label">ℹ Cross-Brand Awareness</div>
+        <p>When communicating about issues, always specify which brand(s) are affected: ICA, Mercia, Phoenix, Axco, CLTI, or Bond Solon. A bug on one brand may not exist on another due to configuration differences (currency, payment provider, SendGrid templates, Okta tenant settings).</p>
+      </div>
+    </section>
+
+    <!-- ═══════ FOOTER ═══════ -->
+    <div class="divider"></div>
+    <div style="text-align:center; padding: 20px 0 0;">
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:6px;">
+        QA HUB — Internal Documentation Portal
+      </p>
+      <p style="color:var(--text-muted); font-size:12px; font-family:var(--font-mono);">
+        Wilmington PLC · Multi-brand E-commerce & LMS Platform · Last updated: April 2026
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<!-- Sidebar link active state on scroll -->
+<script>
+  const sections = document.querySelectorAll('.section[id]');
+  const navLinks = document.querySelectorAll('.sidebar-nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.style.color = '';
+          link.style.background = '';
+        });
+        const active = document.querySelector(`.sidebar-nav a[href="#${entry.target.id}"]`);
+        if (active) {
+          active.style.color = 'var(--text-primary)';
+          active.style.background = 'var(--accent-dim)';
+        }
+      }
+    });
+  }, { rootMargin: '-80px 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Close mobile sidebar on nav click
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      document.querySelector('.sidebar').classList.remove('open');
+    });
+  });
+</script>
+
+</body>
+</html>
